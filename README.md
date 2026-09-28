@@ -1,17 +1,33 @@
-# qspi
+# crypto
 
-Merged into spi as a feature. Kept as a pointer.
+A cipher and hash engine for AES, SHA-256 and SM4, with the rounds done per cycle as the area knob.
 
 ![maturity](https://img.shields.io/badge/maturity-planned-lightgrey) ![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20MulanPSL--2.0-blue)
 
-Part of the [Tape-Out](https://github.com/Tape-Out) IP library: Bluespec IP over the
-bus-neutral contracts in [`hwcore`](https://github.com/Tape-Out/hwcore), assembled by
-[`xirang`](https://github.com/Tape-Out/xirang). Maturity runs `planned` -> `simulated` ->
-`fpga-proven` -> `asic-ready` -> `silicon-proven`.
+Part of the [Tape-Out](https://github.com/Tape-Out) IP library: Bluespec IP over the bus-neutral contracts in
+[`hwcore`](https://github.com/Tape-Out/hwcore), assembled by [`xirang`](https://github.com/Tape-Out/xirang). Maturity runs
+`planned` -> `simulated` -> `fpga-proven` -> `asic-ready` -> `silicon-proven`.
 
 ## Status
 
-Merged into [`spi`](https://github.com/Tape-Out/spi) as its quad feature. This repository is archived and kept only as a pointer.
+Planned. The skeleton implements a scratch register mirrored to a read-only register while
+enabled, so that generation, type checking and the register consistency test all have
+something real to run against. Replace it.
+
+## Parameters
+
+| Parameter | Range | Meaning |
+| :--: | :--: | :-- |
+| `dataWidth` | 1 to 32 | width of `data` and `mirror` |
+| `invert` | bool | mirror the complement |
+
+## Registers
+
+| Offset | Register | Contents |
+| :--: | :-- | :-- |
+| 0x00 | `ctrl` | bit 0 enables the mirror |
+| 0x04 | `data` | value written by software |
+| 0x08 | `mirror` | `data` while enabled, zero otherwise |
 
 ## License
 
