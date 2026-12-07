@@ -1,19 +1,74 @@
 ip: crypto
 contract: { aw: 8, dw: 32 }
-base: 0x10000000
+base: 0x0
 size: 0x100
-params: [dataWidth]
+params: []
 
 regs:
   - name: ctrl
     offset: 0x00
-    desc: control
-    fields: [ { name: enable, bits: "0:0", sw: rw, hw: r, reset: 0 } ]
-  - name: data
+    desc: start, IRQ enable, algorithm select, decrypt, SHA init and single-cycle zeroize
+    fields:
+      - { name: start,    bits: "0:0", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: irq_en,   bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: alg,      bits: "3:2", sw: rw, hw: r, reset: 0 }
+      - { name: dec,      bits: "4:4", sw: rw, hw: r, reset: 0 }
+      - { name: sha_init, bits: "5:5", sw: rw, hw: r, reset: 1 }
+      - { name: zeroize,  bits: "6:6", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+
+  - name: sts
     offset: 0x04
-    desc: value written by software
-    fields: [ { name: val, width: dataWidth, sw: rw, hw: r, reset: 0 } ]
-  - name: mirror
+    desc: engine busy, W1C done interrupt and zeroized indicator
+    fields:
+      - { name: busy,   bits: "0:0", sw: r,  hw: w, volatile: true }
+      - { name: done,   bits: "1:1", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+      - { name: zeroed, bits: "2:2", sw: r,  hw: w, volatile: true }
+
+  - name: irq_set
     offset: 0x08
-    desc: data while enabled, zero otherwise
-    fields: [ { name: val, width: dataWidth, sw: r, hw: w, volatile: true } ]
+    desc: write 1 to inject software interrupt
+    fields: [ { name: val, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+
+  - name: key0
+    offset: 0x10
+    desc: write-only key word 0 (MSB)
+    fields: [ { name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+  - name: key1
+    offset: 0x14
+    desc: write-only key word 1
+    fields: [ { name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+  - name: key2
+    offset: 0x18
+    desc: write-only key word 2
+    fields: [ { name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+  - name: key3
+    offset: 0x1C
+    desc: write-only key word 3 (LSB)
+    fields: [ { name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+
+  - name: din
+    offset: 0x20
+    desc: input data block / SHA-256 512-bit message block
+    array: { count: 16, stride: 4 }
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: dout
+    offset: 0x60
+    desc: output ciphertext / plaintext / SHA-256 digest
+    array: { count: 8, stride: 4 }
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
