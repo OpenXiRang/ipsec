@@ -1,0 +1,57 @@
+name: puf
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: puf-xirang-bsv
+  display_name: PUF Fuzzy Extractor and Key Enrollment
+  summary: PUF enrollment and helper-data reconstruction engine with irreversible read-lock and tamper zeroization.
+  category: security
+  subcategories:
+  - puf
+  - root-of-trust
+  ip_family: puf
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  words:
+    type: int
+    default: 8
+    range: [4, 16]
+features:
+  tamper:
+    type: bool
+    default: true
+    desc: Enable tamper wipe zeroizing PUF key material
+test:
+  unused:
+  - cmd_wr
+  - cmd_wr_val
+  extra:
+  - words: 4
+    tamper: false
+  - words: 16
+    tamper: true
+emit:
+- kind: bsv
+  package: Puf
+  module: mkPuf
+  config_type: PufCfg
+  interface: PufIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

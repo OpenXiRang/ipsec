@@ -1,0 +1,49 @@
+ip: puf
+contract: { aw: 8, dw: 32 }
+base: 0x10026000
+size: 0x100
+regs:
+  - name: challenge
+    offset: 0x00
+    desc: Enrollment or reconstruction challenge
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: helper_in
+    offset: 0x04
+    desc: Fuzzy extractor helper syndrome input
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: cmd
+    offset: 0x08
+    desc: Command (1 enroll, 2 reconstruct, 3 lock_read, 4 tamper_wipe)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: word_idx
+    offset: 0x0C
+    desc: Key and helper word index
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: helper_out
+    offset: 0x10
+    desc: Generated helper syndrome word at word_idx
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: key_out
+    offset: 0x14
+    desc: Derived PUF key word (masked to 0 on lock or tamper)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sts
+    offset: 0x18
+    desc: Status ([0] done, [1] enrolled, [2] locked, [3] tampered)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_en
+    offset: 0x1C
+    desc: Interrupt enable ([0] enable)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
