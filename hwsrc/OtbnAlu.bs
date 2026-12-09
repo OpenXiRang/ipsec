@@ -1,0 +1,18 @@
+package OtbnAlu(
+  bnAdd256,
+  bnSub256
+) where
+
+import qualified Vector
+
+bnAdd256 :: Vector.Vector 8 (Bit 32) -> Vector.Vector 8 (Bit 32) -> Vector.Vector 8 (Bit 32)
+bnAdd256 a b =
+  let a256 :: Bit 256 = pack a
+      b256 :: Bit 256 = pack b
+  in unpack (a256 + b256)
+
+bnSub256 :: Vector.Vector 8 (Bit 32) -> Vector.Vector 8 (Bit 32) -> Vector.Vector 8 (Bit 32)
+bnSub256 a b =
+  let a256 :: Bit 256 = pack a
+      b256 :: Bit 256 = pack b
+  in unpack (a256 - b256)
