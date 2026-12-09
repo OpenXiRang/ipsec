@@ -1,0 +1,21 @@
+package FuzzyExt(
+  pufRaw,
+  pufHelperMake,
+  pufHelperRecover,
+  pufMaskKey
+) where
+
+pufRaw :: Bit 32 -> Bit 5 -> Bit 32
+pufRaw chal idx =
+  let s :: Bit 32 = 0x50554631 ^ (((0 :: Bit 27) ++ idx) * 0x01010101)
+      m :: Bit 32 = (chal ^ s) + 0x7F4A7C15
+  in (m[15:0] ++ m[31:16]) ^ (m << 3)
+
+pufHelperMake :: Bit 32 -> Bit 32
+pufHelperMake raw = raw ^ 0xA5A55A5A
+
+pufHelperRecover :: Bit 32 -> Bit 32
+pufHelperRecover h = h ^ 0xA5A55A5A
+
+pufMaskKey :: Bool -> Bool -> Bit 32 -> Bit 32
+pufMaskKey locked tampered val = if locked || tampered then 0 else val

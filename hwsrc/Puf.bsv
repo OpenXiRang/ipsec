@@ -4,6 +4,7 @@ import Vector::*;
 import ConfigReg::*;
 import RegIf::*;
 import PufRegs::*;
+import FuzzyExt::*;
 
 typedef struct {
   Bool tamper;
@@ -13,12 +14,6 @@ interface PufIfc#(numeric type aw, numeric type dw, numeric type words);
   interface RegIf#(aw, dw) regs;
   (* always_ready *) method Bool irq;
 endinterface
-
-function Bit#(32) pufRaw(Bit#(32) chal, Bit#(5) idx);
-  Bit#(32) s = 32'h5055_4631 ^ ({ 27'h0, idx } * 32'h0101_0101);
-  Bit#(32) m = (chal ^ s) + 32'h7F4A_7C15;
-  return { m[15:0], m[31:16] } ^ (m << 3);
-endfunction
 
 module mkPuf#(PufCfg cfg)(PufIfc#(aw, dw, words))
     provisos (Mul#(TDiv#(dw, 8), 8, dw), Add#(_a, 8, aw), Add#(_w0, 32, dw));
@@ -41,7 +36,7 @@ module mkPuf#(PufCfg cfg)(PufIfc#(aw, dw, words))
   for (Integer i = 0; i < nWords; i = i + 1) begin
     if (r.word_idx == fromInteger(i)) begin
       hCur = helpMem[i];
-      if (!lockedR && !tamperedR) kCur = keyMem[i];
+      kCur = pufMaskKey(lockedR, tamperedR, keyMem[i]);
     end
   end
 
@@ -64,7 +59,7 @@ module mkPuf#(PufCfg cfg)(PufIfc#(aw, dw, words))
         if (c == 8'h1) begin
           for (Integer i = 0; i < nWords; i = i + 1) begin
             Bit#(32) raw = pufRaw(r.challenge, fromInteger(i));
-            Bit#(32) h = raw ^ 32'hA5A5_5A5A;
+            Bit#(32) h = pufHelperMake(raw);
             keyMem[i]  <= raw;
             helpMem[i] <= h;
           end
@@ -73,7 +68,7 @@ module mkPuf#(PufCfg cfg)(PufIfc#(aw, dw, words))
         end else if (c == 8'h2 && enrolledR) begin
           for (Integer i = 0; i < nWords; i = i + 1) begin
             Bit#(32) hSrc = (r.helper_in != 0) ? r.helper_in : helpMem[i];
-            Bit#(32) rec = hSrc ^ 32'hA5A5_5A5A;
+            Bit#(32) rec = pufHelperRecover(hSrc);
             keyMem[i] <= rec;
           end
           doneR <= True;
