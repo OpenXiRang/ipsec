@@ -1,0 +1,11 @@
+xirang-workspace: 1
+members:
+  - packages/crypto
+  - packages/pqc
+  - packages/otbn
+  - packages/rng
+  - packages/puf
+  - packages/keymgr
+  - packages/lcctrl
+  - packages/alerthdl
+  - packages/tpm
