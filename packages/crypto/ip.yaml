@@ -1,12 +1,14 @@
 name: crypto
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: bsv
 identity:
-  slug: crypto-tapeout-bsv
+  slug: crypto-openxirang-bsv
   display_name: Multi-algorithm cryptographic engine
-  summary: Hardware cryptographic accelerator supporting AES-128 (ECB encrypt/decrypt), SM4 (GB/T 32907-2016), SHA-256 (FIPS 180-4) and single-cycle hardware key zeroization.
+  summary: Hardware cryptographic accelerator supporting AES-128 (ECB encrypt/decrypt),
+    SM4 (GB/T 32907-2016), SHA-256 (FIPS 180-4) and single-cycle hardware key zeroization.
   category: accelerator
   subcategories:
   - crypto
@@ -45,5 +47,6 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+dev_deps:
   amba: ^0.1

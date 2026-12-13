@@ -1,14 +1,16 @@
 name: otbn
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang:
 - bsv
 - bh
 identity:
   slug: otbn-xirang-bsv
   display_name: OTBN Big-Number Coprocessor
-  summary: 256-bit multi-limb cryptographic ALU, fault lock, and secure-wipe engine in BSV and BH.
+  summary: 256-bit multi-limb cryptographic ALU, fault lock, and secure-wipe engine
+    in BSV and BH.
   category: security
   subcategories:
   - bignum
@@ -30,7 +32,9 @@ params:
   wdrRegs:
     type: int
     default: 16
-    range: [8, 32]
+    range:
+    - 8
+    - 32
 features:
   secWipe:
     type: bool
@@ -59,5 +63,6 @@ emit:
 - kind: verilog-flat
   bus: apb4
 deps:
-  hwcore: ^0.1
+  xrabi: ^0.1
+dev_deps:
   amba: ^0.1
