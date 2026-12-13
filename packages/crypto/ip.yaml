@@ -1,0 +1,49 @@
+name: crypto
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: crypto-tapeout-bsv
+  display_name: Multi-algorithm cryptographic engine
+  summary: Hardware cryptographic accelerator supporting AES-128 (ECB encrypt/decrypt), SM4 (GB/T 32907-2016), SHA-256 (FIPS 180-4) and single-cycle hardware key zeroization.
+  category: accelerator
+  subcategories:
+  - crypto
+  - security
+  ip_family: crypto
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params: {}
+features:
+  aes:
+    type: bool
+    default: true
+  sha256:
+    type: bool
+    default: true
+  sm4:
+    type: bool
+    default: true
+emit:
+- kind: bsv
+  package: Crypto
+  module: mkCrypto
+  config_type: CryptoCfg
+  interface: CryptoIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
