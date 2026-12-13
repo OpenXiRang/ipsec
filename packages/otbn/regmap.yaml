@@ -1,0 +1,45 @@
+ip: otbn
+contract: { aw: 8, dw: 32 }
+base: 0x10046000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: Control ([0] enable, [1] irq_en)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 1 }]
+  - name: limb_idx
+    offset: 0x04
+    desc: 32-bit limb index (0..7 for 256-bit operand)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: op_a_wr
+    offset: 0x08
+    desc: Write 32-bit limb into operand A at limb_idx
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: op_b_wr
+    offset: 0x0C
+    desc: Write 32-bit limb into operand B at limb_idx
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: cmd
+    offset: 0x10
+    desc: Command (1=BN_ADD, 2=BN_SUB, 3=SEC_WIPE, 4=FAULT_LOCK)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: res_rd
+    offset: 0x14
+    desc: Result limb readback at limb_idx
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: sts
+    offset: 0x18
+    desc: Status ([0] done, [1] busy, [2] locked, [3] wiped)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

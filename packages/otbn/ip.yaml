@@ -1,0 +1,63 @@
+name: otbn
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: otbn-xirang-bsv
+  display_name: OTBN Big-Number Coprocessor
+  summary: 256-bit multi-limb cryptographic ALU, fault lock, and secure-wipe engine in BSV and BH.
+  category: security
+  subcategories:
+  - bignum
+  - rsa
+  ip_family: otbn
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  wdrRegs:
+    type: int
+    default: 16
+    range: [8, 32]
+features:
+  secWipe:
+    type: bool
+    default: true
+    desc: Enable hardware secure wipe command clearing WDR limbs and results
+test:
+  unused:
+  - op_a_wr_wr
+  - op_a_wr_wr_val
+  - op_b_wr_wr
+  - op_b_wr_wr_val
+  - cmd_wr
+  - cmd_wr_val
+  extra:
+  - wdrRegs: 8
+    secWipe: false
+  - wdrRegs: 32
+    secWipe: true
+emit:
+- kind: bsv
+  package: Otbn
+  module: mkOtbn
+  config_type: OtbnCfg
+  interface: OtbnIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
