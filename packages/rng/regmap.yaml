@@ -1,0 +1,59 @@
+ip: rng
+contract: { aw: 8, dw: 32 }
+base: 0x10013000
+size: 0x100
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: enable and interrupt enable; enabling again restarts the startup tests
+    fields:
+      - { name: en,  bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: ien, bits: "1:1", sw: rw, hw: r, reset: 0 }
+  - name: status
+    offset: 0x04
+    desc: a word is ready, the startup tests have passed, and which health test failed
+    fields:
+      - { name: valid,   bits: "0:0", sw: r, hw: w, volatile: true }
+      - { name: ready,   bits: "1:1", sw: r, hw: w, volatile: true }
+      - { name: rctfail, bits: "2:2", sw: r, hw: w, volatile: true }
+      - { name: aptfail, bits: "3:3", sw: r, hw: w, volatile: true }
+  - name: data
+    offset: 0x08
+    desc: conditioned random word; reading it takes the word
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true, swacc: true } ]
+  - name: cutoff
+    offset: 0x0C
+    desc: health test cutoffs computed from the entropy estimate
+    fields:
+      - { name: rct, bits: "15:0",  sw: r, hw: w, volatile: true }
+      - { name: apt, bits: "31:16", sw: r, hw: w, volatile: true }
+  - name: fifo_sts
+    offset: 0x10
+    desc: output FIFO status
+    feature: fifo
+    fields:
+      - { name: count, bits: "2:0", sw: r, hw: w, volatile: true }
+      - { name: empty, bits: "3:3", sw: r, hw: w, volatile: true }
+      - { name: full,  bits: "4:4", sw: r, hw: w, volatile: true }
+  - name: irq_set
+    offset: 0x14
+    desc: write 1 to inject software interrupt
+    fields:
+      - { name: val, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }
+  - name: irq_clr
+    offset: 0x18
+    desc: write 1 to clear software interrupt
+    fields:
+      - { name: val, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]

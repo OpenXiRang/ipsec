@@ -1,0 +1,53 @@
+name: rng
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: rng-tapeout-bsv
+  display_name: Random number generator
+  summary: Health-tested bits from an external noise source, debiased into 32-bit words with optional output FIFO.
+  category: peripheral
+  subcategories:
+  - rng
+  ip_family: rng
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  hTenths:
+    type: int
+    default: 4
+    range:
+    - 2
+    - 10
+features:
+  fifo:
+    type: bool
+    default: false
+emit:
+- kind: bsv
+  package: Rng
+  module: mkRng
+  config_type: RngCfg
+  interface: RngIfc
+  ctrl: regs
+  pins:
+  - name: pins
+    type: RngPins
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1
