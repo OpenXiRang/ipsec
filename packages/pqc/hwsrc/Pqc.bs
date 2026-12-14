@@ -17,6 +17,15 @@ interface (PqcIfc :: # -> # -> # -> *) aw dw points =
   regs :: RegIf aw dw
   irq  :: Bool {-# always_ready #-}
 
+intPowMod :: Integer -> Integer -> Integer -> Integer
+intPowMod base exp q =
+  let step :: Integer -> (Integer, Integer, Integer) -> (Integer, Integer, Integer)
+      step _ (res, cur, e) =
+        let res1 = if (e `mod` 2) == 1 then (res * cur) `mod` q else res
+        in (res1, (cur * cur) `mod` q, e `div` 2)
+      (ans, _, _) = List.foldl (\ st i -> step i st) (1, base `mod` q, exp) (List.upto 0 23)
+  in ans
+
 modAdd :: Bit 32 -> Bit 32 -> Bit 32 -> Bit 32
 modAdd a b q = if a + b >= q then a + b - q else a + b
 
@@ -27,15 +36,6 @@ modMul :: Bit 32 -> Bit 32 -> Bit 32 -> Bit 32
 modMul a b q =
   let p :: Bit 64 = zeroExtend a * zeroExtend b
   in truncate (p % zeroExtend q)
-
-modPowInt :: Bit 32 -> Integer -> Bit 32 -> Bit 32
-modPowInt base exp q =
-  let step :: Integer -> (Bit 32, Bit 32, Integer) -> (Bit 32, Bit 32, Integer)
-      step _ (res, cur, e) =
-        let res1 = if (e `mod` 2) == 1 then modMul res cur q else res
-        in (res1, modMul cur cur q, e `div` 2)
-      (ans, _, _) = List.foldl (\ st i -> step i st) (1 :: Bit 32, base % q, exp) (List.upto 0 23)
-  in ans
 
 mkCRegPair :: (IsModule m c, Bits a sa) => a -> m (Reg a, Reg a)
 mkCRegPair v = do
@@ -50,12 +50,15 @@ mkPqc cfg =
 
     let nPts :: Integer = valueOf points
         isDsa :: Bool = cfg.scheme == "mldsa"
-        modQ :: Bit 32 = if isDsa then 8380417 else 3329
-        rootW :: Bit 32 = if isDsa then modPowInt 1753 (1024 `div` nPts) modQ
-                                   else modPowInt 17 (256 `div` nPts) modQ
-        invRoot :: Bit 32 = if isDsa then modPowInt rootW 8380415 modQ else modPowInt rootW 3327 modQ
-        invN :: Bit 32 = if isDsa then modPowInt (fromInteger nPts) 8380415 modQ
-                                  else modPowInt (fromInteger nPts) 3327 modQ
+        modQ_I :: Integer = if isDsa then 8380417 else 3329
+        rootW_I :: Integer = if isDsa then intPowMod 1753 (1024 `div` nPts) modQ_I
+                                      else intPowMod 17 (256 `div` nPts) modQ_I
+        invRoot_I :: Integer = if isDsa then intPowMod rootW_I 8380415 modQ_I
+                                        else intPowMod rootW_I 3327 modQ_I
+        invN_I :: Integer = if isDsa then intPowMod nPts 8380415 modQ_I
+                                     else intPowMod nPts 3327 modQ_I
+        modQ :: Bit 32 = fromInteger modQ_I
+        invN :: Bit 32 = fromInteger invN_I
         n16 :: Bit 16 = fromInteger nPts
 
     bankA   :: Vector.Vector points (Reg (Bit 32)) <- Vector.replicateM (mkConfigReg 0)
@@ -118,8 +121,10 @@ mkPqc cfg =
           let curJ :: Bit 8 = idxR
               curK :: Bit 8 = kIdxR
           if opR <= 3 then action
-            let av :: Bit 32 = List.foldr (\ i acc -> if curJ == fromInteger i then readReg ((Vector.!!) bankA i) % modQ else acc) (readReg ((Vector.!!) bankA 0)) (List.upto 0 (nPts - 1))
-                bv :: Bit 32 = List.foldr (\ i acc -> if curJ == fromInteger i then readReg ((Vector.!!) bankB i) % modQ else acc) (readReg ((Vector.!!) bankB 0)) (List.upto 0 (nPts - 1))
+            let avRaw :: Bit 32 = List.foldr (\ i acc -> if curJ == fromInteger i then readReg ((Vector.!!) bankA i) else acc) (readReg ((Vector.!!) bankA 0)) (List.upto 0 (nPts - 1))
+                bvRaw :: Bit 32 = List.foldr (\ i acc -> if curJ == fromInteger i then readReg ((Vector.!!) bankB i) else acc) (readReg ((Vector.!!) bankB 0)) (List.upto 0 (nPts - 1))
+                av :: Bit 32 = avRaw % modQ
+                bv :: Bit 32 = bvRaw % modQ
                 y :: Bit 32 = if opR == 1 then modAdd av bv modQ
                               else if opR == 2 then modSub av bv modQ
                               else modMul av bv modQ
@@ -130,10 +135,10 @@ mkPqc cfg =
             else
               idxR := curJ + 1
           else action
-            let aj :: Bit 32 = List.foldr (\ i acc -> if curJ == fromInteger i then (if opR == 4 then readReg ((Vector.!!) bankA i) else readReg ((Vector.!!) bankB i)) % modQ else acc) 0 (List.upto 0 (nPts - 1))
+            let ajRaw :: Bit 32 = List.foldr (\ i acc -> if curJ == fromInteger i then (if opR == 4 then readReg ((Vector.!!) bankA i) else readReg ((Vector.!!) bankB i)) else acc) 0 (List.upto 0 (nPts - 1))
+                aj :: Bit 32 = ajRaw % modQ
                 term :: Bit 32 = modMul aj twR modQ
                 nxAcc :: Bit 32 = modAdd accR term modQ
-                wkBase :: Bit 32 = if opR == 4 then rootW else invRoot
             if curJ + 1 >= fromInteger nPts then action
               let finVal :: Bit 32 = if opR == 5 then modMul nxAcc invN modQ else nxAcc
               List.joinActions (List.map (\ i -> if curK == fromInteger i then ((Vector.!!) bankOut i) := finVal else noAction) (List.upto 0 (nPts - 1)))
@@ -146,10 +151,11 @@ mkPqc cfg =
               else
                 kIdxR := curK + 1
             else action
-              let stepPow :: Integer -> (Bit 32, Bit 32) -> (Bit 32, Bit 32)
-                  stepPow i (wPow, curP) =
-                    (if curK == fromInteger i then curP else wPow, modMul curP wkBase modQ)
-                  (wPow, _) = List.foldl (\ st i -> stepPow i st) (1 :: Bit 32, 1 :: Bit 32) (List.upto 0 (nPts - 1))
+              let wPow :: Bit 32 =
+                    if opR == 4 then
+                      List.foldr (\ i acc -> if curK == fromInteger i then fromInteger (intPowMod rootW_I i modQ_I) else acc) (1 :: Bit 32) (List.upto 0 (nPts - 1))
+                    else
+                      List.foldr (\ i acc -> if curK == fromInteger i then fromInteger (intPowMod invRoot_I i modQ_I) else acc) (1 :: Bit 32) (List.upto 0 (nPts - 1))
               accR := nxAcc
               twR  := modMul twR wPow modQ
               idxR := curJ + 1
