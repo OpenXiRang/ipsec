@@ -22,4 +22,41 @@ module mkDcls(DclsIfc#(dw));
   endmethod
   method Bool lockstepFault = flt;
 endmodule
+import RegIf::*;
+
+typedef struct { Bit#(0) none; } DclsCfg;
+
+interface DclsNodeIfc#(numeric type aw, numeric type dw);
+  interface RegIf#(aw, dw) regs;
+endinterface
+
+module mkDclsNode#(DclsCfg cfg)(DclsNodeIfc#(aw, dw))
+    provisos (Add#(a__, 8, aw), Add#(b__, 32, dw));
+  DclsIfc#(32) core <- mkDcls;
+  Reg#(Bit#(32)) shadowR <- mkReg(0);
+  interface RegIf regs;
+    method ActionValue#(RegRsp#(dw)) access(RegReq#(aw, dw) r);
+      Bit#(8) off = truncate(r.addr);
+      Bit#(32) wd = truncate(r.wdata);
+      Bit#(32) rd = 0;
+      Bool err = False;
+      if (r.write) begin
+        case (off)
+          8'h00: core.step(wd, shadowR, False);
+          8'h04: shadowR <= wd;
+          8'h08: core.step(0, 0, True);
+          default: err = True;
+        endcase
+      end else begin
+        case (off)
+          8'h00: rd = zeroExtend(pack(core.lockstepFault));
+          8'h04: rd = shadowR;
+          default: err = True;
+        endcase
+      end
+      return RegRsp { rdata: zeroExtend(rd), err: err };
+    endmethod
+  endinterface
+endmodule
 endpackage
+

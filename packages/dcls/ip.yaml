@@ -8,8 +8,8 @@ lang:
 identity:
   slug: dcls-openxirang-bsv
   display_name: ASIL-D Dual-Core Lockstep Comparator
-  summary: ISO 26262 ASIL-D dual-core lockstep checker with k=2 cycle staggered delay
-    lines and sticky non-maskable fault latch.
+  summary: ISO 26262 ASIL-D dual-core lockstep checker with k=2 cycle staggered delay lines and sticky
+    non-maskable fault latch.
   category: security
   ip_family: dcls
   maturity: formal
@@ -30,3 +30,10 @@ sched:
       req_to_rsp: true
       rdy_to_req: false
       rsp_to_req: false
+emit:
+- kind: bsv
+  package: Dcls
+  module: mkDclsNode
+  config_type: DclsCfg
+  interface: DclsNodeIfc
+  ctrl: regs
