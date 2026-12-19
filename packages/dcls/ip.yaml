@@ -1,0 +1,32 @@
+name: dcls
+version: 0.1.0
+spec: '2.0'
+kind: ip
+layer: L4
+lang:
+- bsv
+identity:
+  slug: dcls-openxirang-bsv
+  display_name: ASIL-D Dual-Core Lockstep Comparator
+  summary: ISO 26262 ASIL-D dual-core lockstep checker with k=2 cycle staggered delay
+    lines and sticky non-maskable fault latch.
+  category: security
+  ip_family: dcls
+  maturity: formal
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+deps:
+  xrabi: ^0.1
+  xrmath: ^0.1
+  xrtrust: ^0.1
+sched:
+  sigma:
+    ctrl:
+      req_to_rdy: false
+      req_to_rsp: true
+      rdy_to_req: false
+      rsp_to_req: false

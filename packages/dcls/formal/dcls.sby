@@ -1,0 +1,10 @@
+[options]
+mode prove
+depth 8
+[engines]
+smtbmc z3
+[script]
+read -formal -DFORMAL dcls_fv.v
+prep -top dcls_fv
+[files]
+dcls_fv.v
