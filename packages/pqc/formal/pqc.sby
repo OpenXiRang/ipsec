@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 4
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal PqcBarrettFormal.sv
+prep -top PqcBarrettFormal
+
+[files]
+PqcBarrettFormal.sv
